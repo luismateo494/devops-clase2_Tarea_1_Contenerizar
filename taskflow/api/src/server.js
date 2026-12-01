@@ -1,55 +1,86 @@
 const express = require('express');
 const cors = require('cors');
 const mongoose = require('mongoose');
-const tareasRouter = require('./routes/tareas');
+const tarearesRouter = require('./routes/tareas'); //  ruta  correcta
+const pino = require('pino');
 
-// Toda la configuración llega por variables de entorno (nada escrito en el código)
+// 1. Logger estructurado en JSON
+const logger = pino({
+  level: process.env.LOG_LEVEL || 'info',
+});
+
+// 2. Validación de variables de entorno
+const requiredEnvVars = ['MONGO_URI', 'CORS_ORIGIN'];
+const missingEnvVars = requiredEnvVars.filter((varName) => !process.env[varName]);
+
+if (missingEnvVars.length > 0) {
+  logger.error(`Faltan las siguientes variables de entorno: ${missingEnvVars.join(', ')}`);
+  process.exit(1); // Termina el proceso con error
+}
 
 const PORT = process.env.PORT || 3000;
 const MONGO_URI = process.env.MONGO_URI;
-const CORS_ORIGIN = process.env.CORS_ORIGIN || 'http://localhost:8080,http://localhost:5173';
-
-if (!MONGO_URI) {
-  console.error('[taskflow-api] Falta la variable de entorno MONGO_URI');
-  process.exit(1);
-}
+const CORS_ORIGIN = process.env.CORS_ORIGIN;
 
 const app = express();
-app.use(cors({ origin: CORS_ORIGIN.split(',').map((o) => o.trim()) }));
+
+// Configuración de CORS
+const corsOptions = {
+  origin: CORS_ORIGIN === '*' ? '*' : CORS_ORIGIN.split(',').map((o) => o.trim()),
+};
+app.use(cors(corsOptions));
 app.use(express.json());
 
-// Log sencillo de cada petición (se ve con: docker logs -f api)
+// Middleware de logging para cada petición
 app.use((req, res, next) => {
   const inicio = Date.now();
   res.on('finish', () => {
-    console.log(`${req.method} ${req.originalUrl} ${res.statusCode} ${Date.now() - inicio}ms`);
+    logger.info({
+      method: req.method,
+      url: req.originalUrl,
+      status: res.statusCode,
+      duration_ms: Date.now() - inicio,
+    }, 'Petición HTTP procesada');
   });
   next();
 });
 
+// 3. Endpoint /health mejorado
 app.get('/health', (req, res) => {
-  const estados = ['desconectado', 'conectado', 'conectando', 'desconectando'];
-  res.json({ status: 'ok', db: estados[mongoose.connection.readyState] || 'desconocido' });
+  const dbStatus = mongoose.connection.readyState === 1 ? 'conectado' : 'desconectado';
+  const statusCode = mongoose.connection.readyState === 1 ? 200 : 503;
+  
+  res.status(statusCode).json({
+    status: statusCode === 200 ? 'ok' : 'error',
+    db: dbStatus,
+    uptime: process.uptime(),
+    timestamp: new Date().toISOString()
+  });
 });
 
-app.use('/api/tareas', tareasRouter);
+// Rutas de la aplicación
+app.use('/api/tareas', tarearesRouter);
 
+// Ruta 404
 app.use((req, res) => res.status(404).json({ error: 'Ruta no encontrada' }));
 
+// Conexión a MongoDB y arranque del servidor
 mongoose
   .connect(MONGO_URI)
   .then(() => {
-    console.log('[taskflow-api] Conectado a MongoDB');
-    app.listen(PORT, () => console.log(`[taskflow-api] Escuchando en el puerto ${PORT}`));
+    logger.info('Conectado a MongoDB exitosamente');
+    app.listen(PORT, () => {
+      logger.info(`Servidor escuchando en el puerto ${PORT}`);
+    });
   })
   .catch((err) => {
-    console.error('[taskflow-api] No se pudo conectar a MongoDB:', err.message);
+    logger.error('Error al conectar a MongoDB:', err.message);
     process.exit(1);
   });
 
-// Apagado limpio cuando Docker envía SIGTERM (docker stop)
+// Apagado limpio
 process.on('SIGTERM', async () => {
-  console.log('[taskflow-api] SIGTERM recibido, cerrando...');
+  logger.info('SIGTERM recibido, cerrando servidor...');
   await mongoose.connection.close();
   process.exit(0);
 });
