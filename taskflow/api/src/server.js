@@ -60,9 +60,11 @@ app.get('/health', (req, res) => {
 
 // RUTA DE PRUEBA (para diagnosticar)
 app.get('/test', (req, res) => res.json({ message: 'Servidor funcionando correctamente' }));
+console.log('Cargando router de tareas...');
 
 // Rutas de la aplicación
 app.use('/api/tareas', tarearesRouter);
+console.log('Ruta /api/tareas cargada correctamente');
 
 // Ruta 404
 app.use((req, res) => res.status(404).json({ error: 'Ruta no encontrada' }));
