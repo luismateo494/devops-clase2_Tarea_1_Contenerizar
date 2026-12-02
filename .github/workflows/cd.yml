@@ -21,11 +21,11 @@ jobs:
       matrix:
         include:
           - image: taskflow-api
-            context: ./taskflow/api
-            dockerfile: ./taskflow/api/Dockerfile
+            context: ./api
+            dockerfile: ./api/Dockerfile
           - image: taskflow-web
-            context: ./taskflow/web
-            dockerfile: ./taskflow/web/Dockerfile
+            context: ./web
+            dockerfile: ./web/Dockerfile
 
     steps:
       - name: Checkout repository
