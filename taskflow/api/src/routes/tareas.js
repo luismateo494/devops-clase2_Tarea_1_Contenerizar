@@ -1,6 +1,7 @@
 const { Router } = require('express');
 const { isValidObjectId } = require('mongoose');
-const Tarea = require('../models/Tarea');
+// CAMBIO IMPORTANTE: Usamos el nombre exacto en minúsculas
+const Tarea = require('../models/tarea'); 
 
 const router = Router();
 
