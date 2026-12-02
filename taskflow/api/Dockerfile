@@ -19,13 +19,16 @@ WORKDIR /app
 # Copiamos los manifiestos a la imagen final
 COPY package*.json ./
 
-# La tarea pide explícitamente esto aquí:
+# Instalamos solo las dependencias de producción
 RUN npm ci --omit=dev && npm cache clean --force
 
-# Ahora sí, copiamos el código
+# Copiamos TODO el contenido de src/ (routes, models, server.js, etc.)
 COPY src/ ./src/
 
-# Usamos el usuario no root
+# Cambiamos los permisos para que el usuario node pueda leer los archivos
+RUN chown -R node:node /app/src
+
+# Usamos el usuario no root (opcional, pero recomendado)
 USER node
 
 EXPOSE 3000
