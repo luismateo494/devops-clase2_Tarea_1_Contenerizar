@@ -153,3 +153,50 @@ sha-<commit> y latest: En cada push a la rama main.
 
 1.0.0 y 1.0: Al crear un tag de Git como v1.0.0.
 
+
+## Arquitectura en Producción y URLs Públicas
+
+
+El proyecto está desplegado en la nube con la siguiente arquitectura:
+
+Frontend (Vercel): https://devops-clase2-tarea-1-contenerizar.vercel.app
+
+API (Render): https://taskflow-api-gdlz.onrender.com
+
+Health Check (API): https://taskflow-api-gdlz.onrender.com/health
+
+Base de Datos: MongoDB Atlas (Cluster M0 gratuito)
+
+Registry de Imágenes: GitHub Container Registry (GHCR)
+
+
+Flujo de conexión: El Frontend (Vercel) se comunica con la API (Render) a través de HTTPS, y la API se conecta a MongoDB Atlas usando una cadena de conexión segura. CORS está configurado para permitir solo el dominio de Vercel.
+
+## Runbook ## 
+
+API (Render): Ve al dashboard de Render, entra a tu servicio taskflow-api y haz clic en la pestaña Logs.
+
+Frontend (Vercel): Ve a tu proyecto en Vercel, haz clic en Deployments y selecciona el despliegue actual para ver los logs de build.
+
+**Cómo hacer un Rollback**
+
+API (Render): Ve a Render → tu servicio → Deploys. Selecciona un deploy anterior que funcione y haz clic en Redeploy. También puedes cambiar el tag de la imagen a una versión anterior (sha-...) en Settings.
+
+Frontend (Vercel): Ve a Vercel → tu proyecto → Deployments. Busca un despliegue anterior que funcione y haz clic en los tres puntos ... → Promote to Production.
+
+
+## Estado del Pipeline (Badges)
+
+https://github.com/luismateo494/devops-clase2_Tarea_1_Contenerizar/actions/workflows/ci.yml/badge.svg
+https://github.com/luismateo494/devops-clase2_Tarea_1_Contenerizar/actions/workflows/cd.yml/badge.svg
+
+## Cómo actualizar la API ##
+Haz cambios en el código y súbelos a una rama.
+
+Abre un Pull Request y espera los checks de CI.
+
+Haz merge a main. El CD publicará una nueva imagen en GHCR.
+
+Ve a Render y haz Manual Deploy → Deploy latest reference para descargar la nueva imagen.
+
+
