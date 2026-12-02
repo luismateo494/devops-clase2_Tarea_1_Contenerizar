@@ -58,6 +58,9 @@ app.get('/health', (req, res) => {
   });
 });
 
+// RUTA DE PRUEBA (para diagnosticar)
+app.get('/test', (req, res) => res.json({ message: 'Servidor funcionando correctamente' }));
+
 // Rutas de la aplicación
 app.use('/api/tareas', tarearesRouter);
 
