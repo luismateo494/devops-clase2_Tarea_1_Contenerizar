@@ -1,7 +1,7 @@
 const express = require('express');
 const cors = require('cors');
 const mongoose = require('mongoose');
-const tarearesRouter = require('./routes/tareas'); //  ruta  correcta
+const tarearesRouter = require('./routes/tareas'); // ruta correcta
 const pino = require('pino');
 
 // 1. Logger estructurado en JSON
@@ -69,7 +69,8 @@ mongoose
   .connect(MONGO_URI)
   .then(() => {
     logger.info('Conectado a MongoDB exitosamente');
-    app.listen(PORT, () => {
+    // AQUÍ ESTÁ EL CAMBIO: Escuchar en 0.0.0.0
+    app.listen(PORT, '0.0.0.0', () => {
       logger.info(`Servidor escuchando en el puerto ${PORT}`);
     });
   })
