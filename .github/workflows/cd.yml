@@ -46,7 +46,7 @@ jobs:
           tags: |
             type=sha,format=short
             type=raw,value=latest
-            type=raw,value=v2
+            type=raw,value=v3
             type=semver,pattern={{version}}
             type=semver,pattern={{major}}.{{minor}}
 
